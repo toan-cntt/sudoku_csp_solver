@@ -18,3 +18,7 @@ from src.board import (
 from src.trace_logger import SolverStats, TraceLogger
 
 Arc = Tuple[Cell, Cell]
+
+#hàm sao chép miền giá trị
+def _clone_domains(domains: Domains) -> Domains:
+    return {cell: values.copy() for cell, values in domains.items()}
