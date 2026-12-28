@@ -54,3 +54,38 @@ def revise(
         )
         return True
     return False
+
+
+#triển khai thuật toán AC-3 (Arc Consistency Algorithm #3)
+def ac3(
+    domains: Domains,
+    stats: SolverStats,
+    logger: TraceLogger,
+    initial_queue: Optional[Iterable[Arc]] = None,
+) -> bool:
+    """Thuật toán lan truyền ràng buộc AC-3. Trả về False nếu phát hiện miền rỗng."""
+    #Khởi tạo hàng đợi cung
+    arc_list = ALL_ARCS if initial_queue is None else list(initial_queue)
+    queue: Deque[Arc] = deque(arc_list)
+    in_queue: Set[Arc] = set(arc_list)
+
+    #Vòng lặp kiểm tra
+    while queue:
+        xi, xj = queue.popleft()
+        in_queue.discard((xi, xj))
+        stats.arcs_checked += 1
+
+        if revise(domains, xi, xj, stats, logger):
+            #Xử lý khi domains[xi] bị thu hẹp (revise trả về True):
+            #ghi log mâu thuẫn và trả về False ngay để cắt nhánh.
+            if not domains[xi]:
+                logger.log(
+                    f"AC-3 phát hiện mâu thuẫn: miền ({xi[0] + 1},{xi[1] + 1}) rỗng -> cắt nhánh!"
+                )
+                return False
+            #Ngược lại, đẩy các cung lân cận, vào hàng đợi nếu chưa có trong in_queue, nhằm lan truyền tiếp hệ quả sang các ô liên quan.
+            for xk in PEERS[xi]:
+                if xk != xj and (xk, xi) not in in_queue:
+                    queue.append((xk, xi))
+                    in_queue.add((xk, xi))
+    return True
