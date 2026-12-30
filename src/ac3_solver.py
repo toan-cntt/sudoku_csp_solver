@@ -89,3 +89,27 @@ def ac3(
                     queue.append((xk, xi))
                     in_queue.add((xk, xi))
     return True
+
+
+#dùng để chọn ô Sudoku chưa được chốt giá trị (tức là miền giá trị vẫn còn > 1 ứng viên) cho bước tiếp theo của thuật toán backtrack, với hai chế độ điều khiển bởi use_mrv.
+def _select_unassigned_var(domains: Domains, use_mrv: bool) -> Optional[Cell]:
+    #Duyệt tuần tự qua ALL_CELLS: khi false - Cách này giữ nguyên thứ tự chọn biến giống Backtracking thuần để so sánh công bằng trong benchmark
+    if not use_mrv:
+        for cell in ALL_CELLS:
+            #trả về ô đầu tiên có miền giá trị > 1 (tức là chưa được gán giá trị duy nhất).
+            if len(domains[cell]) > 1:
+                return cell
+        return None
+
+    #Khởi tạo best_size = 10 (lớn hơn kích thước miền tối đa 9 của Sudoku chuẩn) rồi tìm ô có 1 < size < best_size, tức là ô ít lựa chọn còn lại nhất để phát hiện mâu thuẫn sớm hơn
+    best_cell: Optional[Cell] = None
+    best_size = 10
+    for cell in ALL_CELLS:
+        size = len(domains[cell])
+        if 1 < size < best_size:
+            best_size = size
+            best_cell = cell
+            #Dừng sớm Đúng về mặt thuật toán nhưng hơi tham lam — nó lấy ô đầu tiên có 2 ứng viên theo ALL_CELLS thay vì so sánh thêm các ô có kích thước 2 khác (ví dụ phá vỡ thế hòa theo Degree heuristic).
+            if best_size == 2:
+                break
+    return best_cell
