@@ -28,3 +28,11 @@ CHARTS_DIR = RESULTS_DIR / "charts"
 #cố định thứ tự độ khó và nhãn tiếng Việt cho bảng/biểu đồ.
 LEVEL_ORDER = ("easy", "medium", "hard")
 LEVEL_LABELS = {"easy": "Dễ", "medium": "Trung bình", "hard": "Khó"}
+
+#Khoảng số ô gợi ý (clues) cho từng mức độ khó
+#ánh xạ tên độ khó
+DIFFICULTY_CLUE_RANGES: Dict[str, Tuple[int, int]] = {
+    "easy": (42, 46),
+    "medium": (33, 37),
+    "hard": (26, 29),
+}
